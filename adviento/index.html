@@ -67,7 +67,7 @@ a{color:#2f7189}
   <div class="card">
     <h2>Todas las puertas</h2>
     <div class="grid" id="rejilla"></div>
-    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre solo el día que le corresponde. Las puertas pasadas se cierran.</p>
+    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre a las 7:00 (hora de Canarias) y queda abierta 24 horas. Las puertas pasadas se cierran.</p>
   </div>
 </div></main>
 <footer><div class="wrap">Pictogramas: ARASAAC (autor Sergio Palao, propiedad del Gobierno de Aragón) · Licencia CC BY-NC-SA · Uso no comercial.</div></footer>
@@ -81,7 +81,7 @@ a{color:#2f7189}
     {w:"GORRO",id:39395,q:"PT",t:"Secuencia de vestido en 3 pasos con pictos."},
     {w:"VELA",id:6242,q:"Profes",t:"Tarjeta de rutina de encendido de la vela de adviento."},
     {w:"REGALO",id:25381,q:"Familias",t:"Frase para decir al abrir un regalo: «Gracias, me gusta»."},
-    {w:"ARBOL",id:3058,q:"Primaria",t:"Ficha de naturaleza: partes del árbol con pictos."},
+    {w:"ARBOL",id:3058,q:"Primaria",t:"Ficha de Navidad: decora el árbol con pictos."},
     {w:"GALLETA",id:8312,q:"PT",t:"Secuencia de merienda: coger, morder, guardar."},
     {w:"CALCETIN",id:8339,q:"PT",t:"Tarjeta de vestido: calcetín izquierdo y derecho."},
     {w:"ABRAZO",id:4550,q:"PT",t:"Tarjeta de emociones: pedir un abrazo."},
@@ -94,7 +94,7 @@ a{color:#2f7189}
     {w:"CASA",id:6964,q:"Familias",t:"Tarjeta de rutina de casa antes de dormir."},
     {w:"FAMILIA",id:2392,q:"Familias",t:"Tarjeta de emociones: hablar de quien quieres."},
     {w:"AMIGO",id:2255,q:"PT",t:"Tarjeta social: saludar y pedir jugar."},
-    {w:"SONRISA",id:13354,q:"PT",t:"Tarjeta de emociones: reconocer la alegría."},
+    {w:"SONRISA",id:31923,q:"PT",t:"Tarjeta de emociones: reconocer la alegría."},
     {w:"CANCION",id:38000,q:"Primaria",t:"Canción de adviento con pictos para cantar."},
     {w:"PORTAL",id:24873,q:"Primaria",t:"Ficha de tradición: partes del portal de Belén."},
     {w:"PESEBRE",id:26320,q:"Primaria",t:"Ficha de tradición: personajes del pesebre."},
@@ -103,15 +103,18 @@ a{color:#2f7189}
   ];
   function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").toUpperCase();}
   function hoy(){
-    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Canary",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);
-    return {y:p[0],m:p[1],d:p[2]};
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Canary",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    var o={};p.forEach(function(x){o[x.type]=parseInt(x.value,10);});
+    var t=Date.UTC(o.year,o.month-1,o.day)-(o.hour<7?86400000:0);
+    var q=new Date(t);
+    return {y:q.getUTCFullYear(),m:q.getUTCMonth()+1,d:q.getUTCDate()};
   }
   var h=hoy();
   var enAdviento=(h.y===YEAR&&h.m===MONTH&&h.d>=1&&h.d<=25);
   var dia=enAdviento?h.d:0;
   var estado=document.getElementById("estado"),msg=document.getElementById("msg"),form=document.getElementById("form");
-  if(enAdviento){estado.textContent="Hoy es el día "+dia+". Escribe la palabra que he publicado hoy en Instagram.";}
-  else if(h.y<YEAR||(h.y===YEAR&&h.m<MONTH)){estado.textContent="El calendario abre el 1 de diciembre. ¡Vuelve ese día!";form.hidden=true;}
+  if(enAdviento){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Escribe la palabra que he publicado esta mañana en Instagram.";}
+  else if(h.y<YEAR||(h.y===YEAR&&h.m<MONTH)){estado.textContent="El calendario abre el 1 de diciembre a las 7:00 (hora de Canarias). ¡Vuelve ese día!";form.hidden=true;}
   else{estado.textContent="El calendario de este año ha terminado. ¡Feliz Navidad!";form.hidden=true;}
   var rej=document.getElementById("rejilla");
   for(var i=1;i<=25;i++){var c=document.createElement("div");c.className="cell"+(i===dia?" hoy":"");c.textContent=i;rej.appendChild(c);}
@@ -131,7 +134,7 @@ a{color:#2f7189}
       document.getElementById("puerta").hidden=false;
       msg.textContent="¡Puerta abierta!";
     } else {
-      msg.textContent="Esa no es la palabra de hoy. Mírala en mis stories de Instagram.";
+      msg.textContent="Esa no es la palabra de hoy. Mírala en mis stories de Instagram de esta mañana.";
     }
   });
 })();
