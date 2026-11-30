@@ -36,6 +36,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #1d3b44;outline-offse
 .cell.hoy{border-color:#fa6876;background:#fff3f4}
 footer{padding:0 20px 40px;font-size:13px}
 a{color:#2f7189}
+[hidden]{display:none !important}
 .cta{display:inline-block;margin-top:10px;background:#fa6876;color:#1d3b44;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;padding:10px 22px;border-radius:6px;text-decoration:none}
 </style>
 </head>
@@ -62,14 +63,19 @@ a{color:#2f7189}
     <img id="pImg" alt="">
     <div><span class="who" id="pQuien"></span></div>
     <p id="pTexto" style="font-size:20px;margin:14px 0 0"></p>
-    <a class="cta" href="https://www.instagram.com/manuenclase/" target="_blank" rel="noopener">Sigue @manuenclase</a>
+    <a class="cta" id="pPdf" href="#" download hidden>Descargar la ficha (PDF)</a>
   </div>
   <div class="card">
     <h2>Todas las puertas</h2>
     <div class="grid" id="rejilla"></div>
-    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre a las 7:00 (hora de Canarias) y queda abierta 24 horas. Las puertas pasadas se cierran.</p>
+    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre a las 7:00 (hora de Canarias) y queda abierta 24 horas. Los domingos 6, 13 y 20 hace falta una palabra secreta; el resto de días, la puerta se abre sola. Las puertas pasadas se cierran.</p>
   </div>
 </div></main>
+<section style="padding:0 20px 24px"><div class="wrap"><div class="card" style="background:#9fd3e6;border-color:#9fd3e6">
+    <h2>¿Quieres aprender a crear recursos como estos?</h2>
+    <p style="font-size:19px;margin:6px 0 12px">Doy formación en centros: te enseño a crear tus propias fichas y juegos con pictogramas, aunque no sepas programar.</p>
+    <a class="cta" href="https://ig.me/m/manuenclase" target="_blank" rel="noopener">Escríbeme por mensaje a @manuenclase</a>
+  </div></div></section>
 <footer><div class="wrap">Pictogramas: ARASAAC (autor Sergio Palao, propiedad del Gobierno de Aragón) · Licencia CC BY-NC-SA · Uso no comercial.</div></footer>
 <script>
 (function(){
@@ -101,6 +107,8 @@ a{color:#2f7189}
     {w:"ESPERA",id:8109,q:"Profes",t:"Tarjeta de anticipación: esperar el turno."},
     {w:"NAVIDAD",id:3134,q:"Todos",t:"Felicitación del colegio con el calendario completo."}
   ];
+  var PALABRA=[6,13,20];
+  var PDF={1:"puerta-01-estrella.pdf"};
   function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").toUpperCase();}
   function hoy(){
     var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Canary",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -113,7 +121,22 @@ a{color:#2f7189}
   var enAdviento=(h.y===YEAR&&h.m===MONTH&&h.d>=1&&h.d<=25);
   var dia=enAdviento?h.d:0;
   var estado=document.getElementById("estado"),msg=document.getElementById("msg"),form=document.getElementById("form");
-  if(enAdviento){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Escribe la palabra que he publicado esta mañana en Instagram.";}
+  var libre=enAdviento&&PALABRA.indexOf(dia)<0;
+  function abrir(){
+    var d=DIAS[dia-1];
+    document.getElementById("pDia").textContent="Día "+dia;
+    document.getElementById("pPalabra").textContent=d.w;
+    var img=document.getElementById("pImg");
+    img.src="https://static.arasaac.org/pictograms/"+d.id+"/"+d.id+"_500.png";
+    img.alt="Pictograma de "+d.w.toLowerCase();
+    document.getElementById("pQuien").textContent=d.q;
+    document.getElementById("pTexto").textContent=d.t;
+    var b=document.getElementById("pPdf");
+    if(PDF[dia]){b.href="fichas/"+PDF[dia];b.hidden=false;}else{b.hidden=true;}
+    document.getElementById("puerta").hidden=false;
+  }
+  if(libre){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Hoy no hace falta palabra.";form.hidden=true;abrir();}
+  else if(enAdviento){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Hoy hace falta la palabra secreta: la publico en mis stories de Instagram.";}
   else if(h.y<YEAR||(h.y===YEAR&&h.m<MONTH)){estado.textContent="El calendario abre el 1 de diciembre a las 7:00 (hora de Canarias). ¡Vuelve ese día!";form.hidden=true;}
   else{estado.textContent="El calendario de este año ha terminado. ¡Feliz Navidad!";form.hidden=true;}
   var rej=document.getElementById("rejilla");
@@ -124,14 +147,7 @@ a{color:#2f7189}
     var intento=norm(document.getElementById("palabra").value);
     var d=DIAS[dia-1];
     if(intento===norm(d.w)){
-      document.getElementById("pDia").textContent="Día "+dia;
-      document.getElementById("pPalabra").textContent=d.w;
-      var img=document.getElementById("pImg");
-      img.src="https://static.arasaac.org/pictograms/"+d.id+"/"+d.id+"_500.png";
-      img.alt="Pictograma de "+d.w.toLowerCase();
-      document.getElementById("pQuien").textContent=d.q;
-      document.getElementById("pTexto").textContent=d.t;
-      document.getElementById("puerta").hidden=false;
+      abrir();
       msg.textContent="¡Puerta abierta!";
     } else {
       msg.textContent="Esa no es la palabra de hoy. Mírala en mis stories de Instagram de esta mañana.";
