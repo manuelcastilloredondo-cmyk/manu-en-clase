@@ -62,7 +62,8 @@ a{color:#2f7189}
     <img id="pImg" alt="">
     <div><span class="who" id="pQuien"></span></div>
     <p id="pTexto" style="font-size:20px;margin:14px 0 0"></p>
-    <a class="cta" href="https://www.instagram.com/manuenclase/" target="_blank" rel="noopener">Sigue @manuenclase</a>
+    <a class="cta" id="pPdf" href="#" download>Descargar la tarjeta (PDF)</a>
+    <p style="margin:14px 0 0;font-size:16px">¿Te gusta? <a href="https://www.instagram.com/manuenclase/" target="_blank" rel="noopener">Sigue @manuenclase en Instagram</a></p>
   </div>
   <div class="card">
     <h2>Todas las puertas</h2>
@@ -101,6 +102,7 @@ a{color:#2f7189}
     {w:"ESPERA",id:8109,q:"Profes",t:"Tarjeta de anticipación: esperar el turno."},
     {w:"NAVIDAD",id:3134,q:"Todos",t:"Felicitación del colegio con el calendario completo."}
   ];
+  var SLUG=["estrella","nieve","bufanda","gorro","vela","regalo","arbol","galleta","calcetin","abrazo","campana","trineo","juguete","manta","chocolate","luz","casa","familia","amigo","sonrisa","cancion","portal","pesebre","espera","navidad"];
   function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").toUpperCase();}
   function hoy(){
     var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Canary",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -131,6 +133,7 @@ a{color:#2f7189}
       img.alt="Pictograma de "+d.w.toLowerCase();
       document.getElementById("pQuien").textContent=d.q;
       document.getElementById("pTexto").textContent=d.t;
+      document.getElementById("pPdf").href="tarjetas/puerta-"+(dia<10?"0":"")+dia+"-"+SLUG[dia-1]+".pdf";
       document.getElementById("puerta").hidden=false;
       msg.textContent="¡Puerta abierta!";
     } else {
