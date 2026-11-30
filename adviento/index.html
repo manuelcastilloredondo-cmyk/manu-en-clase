@@ -33,6 +33,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #1d3b44;outline-offse
 .word{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .cell{border:2px solid #9fd3e6;border-radius:8px;text-align:center;padding:8px 0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:#2f7189}
+.cell.abierta{cursor:pointer;background:#9fd3e6}
+.cell.abierta:focus-visible{outline:3px solid #1d3b44}
 .cell.hoy{border-color:#fa6876;background:#fff3f4}
 footer{padding:0 20px 40px;font-size:13px}
 a{color:#2f7189}
@@ -68,7 +70,7 @@ a{color:#2f7189}
   <div class="card">
     <h2>Todas las puertas</h2>
     <div class="grid" id="rejilla"></div>
-    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre a las 7:00 (hora de Canarias) y queda abierta 24 horas. Los domingos 6, 13 y 20 hace falta una palabra secreta; el resto de días, la puerta se abre sola. Las puertas pasadas se cierran.</p>
+    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre a las 7:00 (hora de Canarias) y queda abierta 24 horas. Los domingos 6, 13 y 20 hace falta una palabra secreta; el resto de días, la puerta se abre sola. Las puertas pasadas se cierran, pero el 26 de diciembre todas quedan abiertas como archivo de recursos.</p>
   </div>
 </div></main>
 <section style="padding:0 20px 24px"><div class="wrap"><div class="card" style="background:#9fd3e6;border-color:#9fd3e6">
@@ -123,9 +125,11 @@ a{color:#2f7189}
   var dia=enAdviento?h.d:0;
   var estado=document.getElementById("estado"),msg=document.getElementById("msg"),form=document.getElementById("form");
   var libre=enAdviento&&PALABRA.indexOf(dia)<0;
-  function abrir(){
-    var d=DIAS[dia-1];
-    document.getElementById("pDia").textContent="Día "+dia;
+  var archivo=h.y>YEAR||(h.y===YEAR&&(h.m>MONTH||(h.m===MONTH&&h.d>25)));
+  function abrir(n){
+    n=n||dia;
+    var d=DIAS[n-1];
+    document.getElementById("pDia").textContent="Día "+n;
     document.getElementById("pPalabra").textContent=d.w;
     var img=document.getElementById("pImg");
     img.src="https://static.arasaac.org/pictograms/"+d.id+"/"+d.id+"_500.png";
@@ -133,15 +137,16 @@ a{color:#2f7189}
     document.getElementById("pQuien").textContent=d.q;
     document.getElementById("pTexto").textContent=d.t;
     var b=document.getElementById("pPdf");
-    if(PDF[dia]){b.href="fichas/"+PDF[dia];b.hidden=false;}else{b.hidden=true;}
+    if(PDF[n]){b.href="fichas/"+PDF[n];b.hidden=false;}else{b.hidden=true;}
     document.getElementById("puerta").hidden=false;
   }
   if(libre){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Hoy no hace falta palabra.";form.hidden=true;abrir();}
   else if(enAdviento){estado.textContent="La puerta "+dia+" está abierta hasta mañana a las 7:00. Hoy hace falta la palabra secreta: la publico en mis stories de Instagram.";}
   else if(h.y<YEAR||(h.y===YEAR&&h.m<MONTH)){estado.textContent="El calendario abre el 1 de diciembre a las 7:00 (hora de Canarias). ¡Vuelve ese día!";form.hidden=true;}
-  else{estado.textContent="El calendario de este año ha terminado. ¡Feliz Navidad!";form.hidden=true;}
+  else{estado.textContent=archivo?"El calendario de este año ha terminado. ¡Feliz Navidad! Todas las puertas quedan abiertas: elige una de la lista de abajo.":"El calendario de este año ha terminado. ¡Feliz Navidad!";form.hidden=true;}
   var rej=document.getElementById("rejilla");
-  for(var i=1;i<=25;i++){var c=document.createElement("div");c.className="cell"+(i===dia?" hoy":"");c.textContent=i;rej.appendChild(c);}
+  for(var i=1;i<=25;i++){var c=document.createElement("div");c.className="cell"+(i===dia?" hoy":"");c.textContent=i;if(archivo&&PDF[i]){(function(n){c.className+=" abierta";c.setAttribute("role","button");c.tabIndex=0;c.onclick=function(){abrir(n);document.getElementById("puerta").scrollIntoView({behavior:"smooth"});};c.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();c.onclick();}};})(i);}
+    rej.appendChild(c);}
   form.addEventListener("submit",function(e){
     e.preventDefault();
     if(!dia){return;}
