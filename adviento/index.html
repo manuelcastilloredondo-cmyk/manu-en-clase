@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendario de Adviento · Manu en clase</title>
+<meta name="description" content="Calendario de Adviento de Manu en clase: cada día, una puerta con un pictograma y una actividad para el aula y la familia.">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Barlow:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Barlow',sans-serif;color:#1d3b44;background:#fff}
+header{background:#9fd3e6;padding:36px 20px 28px}
+.wrap{max-width:720px;margin:0 auto}
+.eyebrow{font-weight:700;font-size:14px;letter-spacing:.28em}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:clamp(48px,12vw,84px);line-height:.9;text-transform:uppercase;margin:8px 0}
+h1 span{color:#fa6876}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;color:#4497b0}
+.brand i{font-size:17px}
+main{padding:28px 20px 40px}
+.card{border:2px solid #4497b0;border-radius:12px;padding:20px;margin-bottom:20px}
+.card h2{margin:0 0 8px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:30px;text-transform:uppercase}
+label{font-weight:700;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px;border:2px solid #4497b0;border-radius:8px}
+button{margin-top:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;text-transform:uppercase;background:#fa6876;color:#1d3b44;border:0;border-radius:6px;padding:10px 24px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #1d3b44;outline-offset:2px}
+.msg{margin-top:12px;font-weight:700}
+.door{text-align:center}
+.door img{width:min(260px,70%);height:auto;margin:10px auto}
+.day{font-family:'Barlow Condensed',sans-serif;font-weight:800;color:#2f7189;font-size:56px;line-height:.9}
+.who{display:inline-block;background:#9fd3e6;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.word{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:44px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{border:2px solid #9fd3e6;border-radius:8px;text-align:center;padding:8px 0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;color:#2f7189}
+.cell.hoy{border-color:#fa6876;background:#fff3f4}
+footer{padding:0 20px 40px;font-size:13px}
+a{color:#2f7189}
+.cta{display:inline-block;margin-top:10px;background:#fa6876;color:#1d3b44;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;text-transform:uppercase;padding:10px 22px;border-radius:6px;text-decoration:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="eyebrow">ADVIENTO 2026 · DICIEMBRE</div>
+  <h1>Calendario<br><span>de Adviento</span></h1>
+  <div class="brand"><b>manu</b><i>en clase</i></div>
+</div></header>
+<main><div class="wrap">
+  <div class="card" id="entrada">
+    <h2>Abre la puerta de hoy</h2>
+    <p id="estado">Cargando…</p>
+    <form id="form" autocomplete="off">
+      <label for="palabra">Palabra del día (la publico cada día en Instagram)</label>
+      <input type="text" id="palabra" inputmode="text" autocapitalize="characters" spellcheck="false">
+      <button type="submit">Abrir</button>
+    </form>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </div>
+  <div class="card door" id="puerta" hidden>
+    <div class="day" id="pDia"></div>
+    <div class="word" id="pPalabra"></div>
+    <img id="pImg" alt="">
+    <div><span class="who" id="pQuien"></span></div>
+    <p id="pTexto" style="font-size:20px;margin:14px 0 0"></p>
+    <a class="cta" href="https://www.instagram.com/manuenclase/" target="_blank" rel="noopener">Sigue @manuenclase</a>
+  </div>
+  <div class="card">
+    <h2>Todas las puertas</h2>
+    <div class="grid" id="rejilla"></div>
+    <p style="font-size:14px;margin-bottom:0">Cada puerta se abre solo el día que le corresponde. Las puertas pasadas se cierran.</p>
+  </div>
+</div></main>
+<footer><div class="wrap">Pictogramas: ARASAAC (autor Sergio Palao, propiedad del Gobierno de Aragón) · Licencia CC BY-NC-SA · Uso no comercial.</div></footer>
+<script>
+(function(){
+  var YEAR=2026, MONTH=12;
+  var DIAS=[
+    {w:"ESTRELLA",id:2752,q:"Profes",t:"Tarjeta de picto para la asamblea de inicio de diciembre."},
+    {w:"NIEVE",id:3135,q:"Primaria",t:"Juego de vocabulario: nombra el picto de invierno."},
+    {w:"BUFANDA",id:2290,q:"Familias",t:"Lista de prendas de abrigo para vestirse antes de salir."},
+    {w:"GORRO",id:39395,q:"PT",t:"Secuencia de vestido en 3 pasos con pictos."},
+    {w:"VELA",id:6242,q:"Profes",t:"Tarjeta de rutina de encendido de la vela de adviento."},
+    {w:"REGALO",id:25381,q:"Familias",t:"Frase para decir al abrir un regalo: «Gracias, me gusta»."},
+    {w:"ARBOL",id:3057,q:"Primaria",t:"Ficha de naturaleza: partes del árbol con pictos."},
+    {w:"GALLETA",id:8312,q:"PT",t:"Secuencia de merienda: coger, morder, guardar."},
+    {w:"CALCETIN",id:8339,q:"PT",t:"Tarjeta de vestido: calcetín izquierdo y derecho."},
+    {w:"ABRAZO",id:4550,q:"PT",t:"Tarjeta de emociones: pedir un abrazo."},
+    {w:"CAMPANA",id:5938,q:"Primaria",t:"Juego musical con sonidos de campana."},
+    {w:"TRINEO",id:8710,q:"Primaria",t:"Tarjeta de movimiento: sube, baja, desliza."},
+    {w:"JUGUETE",id:9813,q:"Familias",t:"Frase para compartir juguetes en casa."},
+    {w:"MANTA",id:2459,q:"PT",t:"Tarjeta de descanso: pedir una pausa tranquila."},
+    {w:"CHOCOLATE",id:2334,q:"Familias",t:"Frase para una merienda sana y compartida."},
+    {w:"LUZ",id:8619,q:"Profes",t:"Tarjeta de ciencia: encender y apagar la luz."},
+    {w:"CASA",id:6964,q:"Familias",t:"Tarjeta de rutina de casa antes de dormir."},
+    {w:"FAMILIA",id:38351,q:"Familias",t:"Tarjeta de emociones: hablar de quien quieres."},
+    {w:"AMIGO",id:25790,q:"PT",t:"Tarjeta social: saludar y pedir jugar."},
+    {w:"SONRISA",id:13354,q:"PT",t:"Tarjeta de emociones: reconocer la alegría."},
+    {w:"CANCION",id:38000,q:"Primaria",t:"Canción de adviento con pictos para cantar."},
+    {w:"PORTAL",id:24873,q:"Primaria",t:"Ficha de tradición: partes del portal de Belén."},
+    {w:"PESEBRE",id:26320,q:"Primaria",t:"Ficha de tradición: personajes del pesebre."},
+    {w:"ESPERA",id:36914,q:"Profes",t:"Tarjeta de anticipación: esperar el turno."},
+    {w:"NAVIDAD",id:3134,q:"Todos",t:"Felicitación del colegio con el calendario completo."}
+  ];
+  function norm(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").toUpperCase();}
+  function hoy(){
+    var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Atlantic/Canary",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()).split("-").map(Number);
+    return {y:p[0],m:p[1],d:p[2]};
+  }
+  var h=hoy();
+  var enAdviento=(h.y===YEAR&&h.m===MONTH&&h.d>=1&&h.d<=25);
+  var dia=enAdviento?h.d:0;
+  var estado=document.getElementById("estado"),msg=document.getElementById("msg"),form=document.getElementById("form");
+  if(enAdviento){estado.textContent="Hoy es el día "+dia+". Escribe la palabra que he publicado hoy en Instagram.";}
+  else if(h.y<YEAR||(h.y===YEAR&&h.m<MONTH)){estado.textContent="El calendario abre el 1 de diciembre. ¡Vuelve ese día!";form.hidden=true;}
+  else{estado.textContent="El calendario de este año ha terminado. ¡Feliz Navidad!";form.hidden=true;}
+  var rej=document.getElementById("rejilla");
+  for(var i=1;i<=25;i++){var c=document.createElement("div");c.className="cell"+(i===dia?" hoy":"");c.textContent=i;rej.appendChild(c);}
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!dia){return;}
+    var intento=norm(document.getElementById("palabra").value);
+    var d=DIAS[dia-1];
+    if(intento===norm(d.w)){
+      document.getElementById("pDia").textContent="Día "+dia;
+      document.getElementById("pPalabra").textContent=d.w;
+      var img=document.getElementById("pImg");
+      img.src="https://static.arasaac.org/pictograms/"+d.id+"/"+d.id+"_500.png";
+      img.alt="Pictograma de "+d.w.toLowerCase();
+      document.getElementById("pQuien").textContent=d.q;
+      document.getElementById("pTexto").textContent=d.t;
+      document.getElementById("puerta").hidden=false;
+      msg.textContent="¡Puerta abierta!";
+    } else {
+      msg.textContent="Esa no es la palabra de hoy. Mírala en mis stories de Instagram.";
+    }
+  });
+})();
+</script>
+</body>
+</html>
